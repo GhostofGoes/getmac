@@ -376,6 +376,7 @@ Many of the methods used to acquire an address and the core logic framework are 
 - [Ansible](https://github.com/ansible/ansible) - NetBSD `ifconfig -a` output from Ansible's unit tests is leveraged for better test coverage
 - [Ohai](https://github.com/chef/ohai) - FreeBSD `route -n get default` output from Chef Ohai's specs is leveraged for better test coverage
 - [jackpal/gateway](https://github.com/jackpal/gateway) - FreeBSD `netstat -rn` output from its route tables is leveraged for better test coverage
+- [octoglow](https://github.com/slomkowski/octoglow) and [meow-rs](https://github.com/meow-rs/meow-rs) - `/proc/net/route` examples with VPN tunnels are used in tests
 
 ## License
-The code is licensed MIT. The test data contains Apache 2.0, BSD 3-Clause, GPLv2, and GPLv3 (Ansible) licensed files, in the `tests/samples/third_party/` directory. These files are not included in the packages published to PyPI.
+The code is licensed MIT. The test data contains Apache 2.0, BSD 3-Clause, GPLv2, GPLv3 (Ansible), and MIT licensed files, in the `tests/samples/third_party/` directory. These files are not included in the packages published to PyPI.
