@@ -2012,13 +2012,18 @@ def test_fcntl_iface(mocker):
 )
 def test_fcntl_iface_no_such_device(mocker):
     """
-    An interface that doesn't exist isn't an error, which would mark the method
-    unusable for every other lookup. The socket is closed even if the ioctl fails.
+    An interface that doesn't exist has no MAC. That isn't raised, which would mark the
+    method unusable. Other errors are still raised. The socket is closed either way.
     """
     mocker.patch("fcntl.ioctl", side_effect=OSError(errno.ENODEV, "No such device"))
     m = mocker.patch("socket.socket")
     assert getmac.FcntlIface().get("nope0") is None
     m.return_value.__exit__.assert_called_once()
+
+    mocker.patch("fcntl.ioctl", side_effect=OSError(errno.EPERM, "Operation not permitted"))
+    with pytest.raises(OSError, match="Operation not permitted"):
+        getmac.FcntlIface().get("eth0")
+    assert m.return_value.__exit__.call_count == 2
 
 
 @pytest.mark.skipif(

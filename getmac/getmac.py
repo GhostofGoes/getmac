@@ -26,6 +26,7 @@ The key function is :func:`~getmac.get_mac_address`.
 
 import csv
 import ctypes
+import errno
 import os
 import re
 import socket
@@ -853,15 +854,17 @@ class FcntlIface(Method):
             )
             return None
 
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-                # 0x8927 = SIOCGIFHWADDR, get the hardware (MAC) address
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            # 0x8927 = SIOCGIFHWADDR, get the hardware (MAC) address
+            try:
                 info = fcntl.ioctl(s.fileno(), 0x8927, struct.pack("256s", encoded_arg[:15]))
-        except OSError as ex:
-            # E.g. "No such device" for an interface that doesn't exist. That isn't
-            # a problem with the method, so it isn't raised (which would mark it unusable).
-            gvars.log.debug(f"FcntlIface failed for '{arg}': {ex}")
-            return None
+            except OSError as ex:
+                # The interface doesn't exist. That's not a problem with the method,
+                # so it isn't raised, which would mark the method unusable.
+                if ex.errno == errno.ENODEV:
+                    gvars.log.debug(f"FcntlIface failed for '{arg}': {ex}")
+                    return None
+                raise
 
         return ":".join(f"{byte:02x}" for byte in info[18:24])
 
