@@ -88,6 +88,7 @@
     * `get_mac_address(ip6=...)` no longer raises `OSError` on a system with IPv6 turned off in the kernel.
     * Commands don't get the standard input of the program using getmac. Files are only read if they're regular files, up to 4 MB.
 * Fixed IPv4 lookups returning `None` when `arping` can't send ARP requests (e.g. it doesn't have permission to). The UDP packet is now sent, and the ARP table is checked for up to 0.25 seconds (or `ARP_TIMEOUT`, if it's longer).
+* Fixed a lookup with `network_request=False` stopping later lookups from using `arping` or `SendARP` for the rest of the process. If only those methods pass their `test()`, a `network_request=False` lookup now returns `None` and logs an error, instead of raising `RuntimeError`.
 
 ### Removed
 * Removed support for Python 2.7 - 3.8. Most of the tooling used by getmac no longer works with 3.8 and older. If you need to use one of these versions, pin to `getmac<1.0.0`.

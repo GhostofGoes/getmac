@@ -97,7 +97,7 @@ The first time a lookup is performed for a particular type (e.g. ``ip4``), the c
 
 1. Selects methods in :data:`~getmac.getmac.METHODS` with a matching ``method_type``.
 2. Selects methods whose ``platforms`` set includes the current platform, or ``"other"`` if nothing matches (see the section above).
-3. If ``network_request=False``, it excludes methods that have ``network_request=True``.
+3. If ``network_request=False``, it excludes methods that have ``network_request=True``. Lookups always build the cache with ``network_request=True``, so these methods are in it even if the first lookup doesn't allow them.
 4. Creates instances of the selected methods and calls their ``test()``. The first method that passes (returns :obj:`True`) becomes the *primary* method, stored in :data:`METHOD_CACHE[type] <getmac.getmac.METHOD_CACHE>`. The others that pass become *fallbacks*, stored in order in :data:`FALLBACK_CACHE[type] <getmac.getmac.FALLBACK_CACHE>`. Methods whose ``test()`` returns :obj:`False` or raises an exception are left out.
 
 :func:`~getmac.getmac.initialize_method_cache` will raise :class:`RuntimeError` if:
@@ -121,7 +121,7 @@ Each lookup calls ``get()`` on the :term:`primary method` from the cache and:
 - If ``get()`` raises an exception, or sets ``self.unusable = True`` and returns :obj:`None`, the method is removed from the cache. The first fallback becomes the primary method, and the lookup is retried with it using the same argument. The exception is logged as a warning, not raised.
 - A :class:`~subprocess.CalledProcessError` with exit code 1 is treated like returning :obj:`None`, because many commands exit with 1 when the interface or host doesn't exist. Any other exit code counts as a failure and leads to a fallback.
 - A command that runs longer than :attr:`settings.COMMAND_TIMEOUT <getmac.variables.Settings.COMMAND_TIMEOUT>` is stopped, and the method is treated like one that raised an exception.
-- With ``network_request=False``, methods that send :term:`network requests <network request>` (their ``network_request`` attribute is :obj:`True`) are skipped, both for the lookup and as fallbacks. They stay in the cache, since the cache may have been built by a lookup that allowed them.
+- With ``network_request=False``, methods that send :term:`network requests <network request>` (their ``network_request`` attribute is :obj:`True`) are skipped, both for the lookup and as fallbacks. They stay in the cache for later lookups that allow them.
 
 .. _module-api-ipv4-network:
 
@@ -237,10 +237,11 @@ Example output on Linux:
 A few more things to know:
 
 - An empty argument returns :obj:`None` and logs an error, except for ``default_iface`` type methods, which take no argument.
-- It raises :class:`RuntimeError` when no method can be used, as described in :ref:`module-api-choosing`.
-- Its ``network_request`` argument is passed to :func:`~getmac.getmac.initialize_method_cache` when that type's cache is first built. It's also applied on every later lookup, where methods that send network requests are skipped, both as the primary method and as fallbacks (see :ref:`module-api-fallback`).
+- It raises :class:`RuntimeError` when no method can be used, as described in :ref:`module-api-choosing`. If methods pass their ``test()`` but none of them can be used with ``network_request=False`` (only methods that send network requests passed), it logs an error and returns :obj:`None` instead.
+- Its ``network_request`` argument only decides if methods that send network requests are used for this lookup. The cache is always built with them, as described in :ref:`module-api-choosing`.
 
 .. _module-api-get-default-interface:
+
 
 get_default_interface()
 -----------------------
