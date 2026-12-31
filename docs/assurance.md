@@ -1,19 +1,21 @@
 # Assurance case
 
+**In short:** getmac runs with your permissions, never uses a shell, checks IP addresses before using them, writes nothing, and only sends network traffic when you look up a remote host and allow it. This page backs up each of those claims.
+
 This page explains why getmac meets the security properties that the [security policy](security.rst) describes. It gives the threat model, the trust boundaries, the secure design principles the project applies, and how common weaknesses are countered. Each claim names the code, test, or check that backs it up. The [architecture](architecture.rst) page describes the pieces this page refers to.
 
 Update this page when a change moves a trust boundary: a new way of running commands, a new file or environment variable that's read, a new kind of network traffic, or a new dependency.
 
 ## Scope
 
-The case covers the `getmac` package as published to PyPI (the library and the `getmac` command), the Docker image, and the process that builds and publishes them. It doesn't cover the documentation site, which is static pages built by Sphinx with no forms, accounts, or scripts from other sites.
+The case covers the `getmac` package as published to {term}`PyPI` (the library and the `getmac` command), the Docker image, and the process that builds and publishes them. It doesn't cover the documentation site, which is static pages built by Sphinx with no forms, accounts, or scripts from other sites.
 
 ## Threat model
 
 getmac runs inside the caller's process, with the caller's permissions, and asks the operating system for information it already has. It keeps no secrets, stores nothing, and listens on nothing. The assets to protect are:
 
 - **The caller's process and account.** Arguments to `get_mac_address()` must not make getmac run a different program, run a program with different arguments than intended, read a file the caller didn't expect, or write anything.
-- **The network.** getmac must not send traffic the caller didn't ask for, and what it sends must be harmless: one empty UDP packet, or one ARP request, to the host the caller named.
+- **The network.** getmac must not send traffic the caller didn't ask for, and what it sends must be harmless: one empty {term}`UDP` packet, or one Address Resolution Protocol (ARP) request, to the host the caller named.
 - **The integrity of the package.** `pip install getmac` and `docker pull ghcr.io/ghostofgoes/getmac` must give the user what the source on `main` builds.
 
 The attackers the project considers:
@@ -21,8 +23,8 @@ The attackers the project considers:
 | Attacker | What they can do |
 |---|---|
 | The caller's input | Pass any string or bytes as the `interface`, `ip`, `ip6`, or `hostname` argument, or on the command line. For example, a web application that looks up a MAC for an address a user typed. |
-| A host on the local network | Answer ARP or NDP with any MAC, reply to the UDP packet, or not reply at all. |
-| The DNS resolver | Resolve a hostname to any address. |
+| A host on the local network | Answer ARP or Neighbor Discovery Protocol (NDP) requests with any {term}`MAC <MAC address>`, reply to the UDP packet, or not reply at all. |
+| The {term}`DNS` resolver | Resolve a hostname to any address. |
 | A local user on a shared system | Put a program with the name of a system command (such as `arp`) somewhere on the `PATH`, or change the output of a command. |
 | A compromised dependency or CI action | Put code into the build or the published package. |
 | A contributor | Send a pull request that changes the code, the tests, or the workflows. |
@@ -37,7 +39,7 @@ Out of scope: an attacker who already controls the caller's account or the opera
 | B2 | getmac to other programs | A command name and its arguments | `utils.popen()` finds the command by trying each directory on `gvars.PATH` for an executable file of that name, and `utils.call_proc()` runs it with `subprocess.check_output()` without a shell: as an argument list built with `shlex.split()` on POSIX, and as a plain command string on Windows (no `cmd.exe`). stderr is discarded and `LC_ALL=C` is set. Command names are fixed string literals in each method; the only user-controlled part is the interface name or the validated address. Tests: `tests/test_utils.py`. |
 | B3 | Other programs and files to getmac | Command output, `/proc` and `/sys` files | Output is text that's only searched with regular expressions written for one command's format, and the matched value is checked by `utils.clean_mac()` before it's returned. Nothing in the output is executed or evaluated. Each parser is tested against real captured output in `tests/samples/`. The `IpconfigExe` regular expression was rewritten in 1.0.0 so it can't backtrack catastrophically on unexpected output. |
 | B4 | getmac to the network | One empty UDP packet to `settings.PORT`, or one ARP request (`arping`, or `SendARP` on Windows), to the named host, and on Windows one UDP connect to `1.1.1.1:53` to find the default interface's address | Only when `network_request` is true, and only to the address the caller gave. Nothing is sent for interface lookups. `network_request=False` (`--no-network-requests`) sends nothing at all. Tests: `tests/test_getmac.py`. |
-| B5 | Source to published package | The build | `ci.yml` builds the sdist and wheel in a job with read-only permissions, and only the `publish-pypi` job can get a PyPI token, through Trusted Publishing (OpenID Connect, no stored token). It runs only for version tags pushed to this repository, after lint, tests, docs, and build pass, and needs a deployment approval. PEP 740 attestations are uploaded to PyPI, and build provenance attestations are stored on GitHub. `docker.yml` does the same for the container image, with SBOM and provenance attestations. |
+| B5 | Source to published package | The build | `ci.yml` builds the {term}`sdist` and {term}`wheel` in a job with read-only permissions, and only the `publish-pypi` job can get a PyPI token, through Trusted Publishing (OpenID Connect, no stored token). It runs only for version tags pushed to this repository, after lint, tests, docs, and build pass, and needs a deployment approval. PEP 740 attestations are uploaded to PyPI, and build provenance attestations are stored on GitHub. `docker.yml` does the same for the container image, with software bill of materials (SBOM) and provenance attestations. |
 | B6 | Published package to the user | Downloads | PyPI and the GitHub Container Registry serve over HTTPS only. The security policy says how to verify the attestations with `gh attestation verify`. |
 
 ## Secure design principles
@@ -55,7 +57,7 @@ The principles of Saltzer and Schroeder, as getmac applies them:
 
 ## Common weaknesses and how they're countered
 
-| Weakness (CWE) | Where it could occur | Counter | Evidence |
+| Weakness, with its Common Weakness Enumeration (CWE) number | Where it could occur | Counter | Evidence |
 |---|---|---|---|
 | OS command injection (CWE-78) | Commands built from the caller's arguments | No shell is ever used. Command names are literals. On POSIX the arguments are a list, so a value can't become a new command. | `utils.call_proc()`; ruff's `flake8-bandit` rules (`S`) run in CI and flag `shell=True`. |
 | Argument injection (CWE-88) | An `ip` or `ip6` value such as `-x` passed to `arp` or `ip neighbor show` | Address strings must parse as an IP address before any method runs, so they can't start with `-` or contain spaces. Interface names are passed as a single argument. | `get_mac_address()` validation and its tests. |
