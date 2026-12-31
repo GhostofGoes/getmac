@@ -35,8 +35,7 @@ getmac finds the :term:`MAC <MAC address>` of a :term:`remote host` in your syst
 - Make sure the host is on your local network (the same :term:`layer 2 network`, :term:`LAN`, or :term:`VLAN`). MACs aren't visible across routers, so ``getmac -4 8.8.8.8`` returning nothing is expected, not a bug.
 - Make sure :term:`network requests <network request>` are enabled (they are by default). Don't use ``--no-net`` or ``network_request=False`` unless you have to.
 - The host may reply after getmac checks the table. Use ``--arp-timeout`` or :attr:`settings.ARP_TIMEOUT <getmac.variables.Settings.ARP_TIMEOUT>` to keep checking for a second or two. See :doc:`usage`.
-- If ``arping`` is installed but getmac can't use it, you get :obj:`None` without a fallback. See :ref:`troubleshooting-privileges`.
-- Check that the host is actually there, e.g. ``ping`` it, then try again. If it shows up in the table (``arp -a``, ``ip neigh``, etc.) but getmac still returns :obj:`None`, that's a bug (unless it's the ``arping`` problem above). Please `open a bug report <https://github.com/GhostofGoes/getmac/issues/new?template=1-bug-report.yml>`__ with the debug output.
+- Check that the host is actually there, e.g. ``ping`` it, then try again. If it shows up in the table (``arp -a``, ``ip neigh``, etc.) but getmac still returns :obj:`None`, that's a bug. Please `open a bug report <https://github.com/GhostofGoes/getmac/issues/new?template=1-bug-report.yml>`__ with the debug output.
 
 None for a local IP address
 ===========================
@@ -67,7 +66,7 @@ Do I need root or admin?
 
 Mostly no. Looking up an interface, the default interface, or a host that's already in the ARP/NDP table works as a normal user. The exceptions:
 
-- ``arping`` sends the ARP request, and it needs root (or :term:`CAP_NET_RAW`) on Linux and root on macOS. Debian's ``arping`` package sets that capability for you. If ``arping`` is installed but getmac can't use it, the lookup returns :obj:`None`, without falling back to another method or sending the :term:`UDP` packet. Check with ``arping -c 1 <ip>`` and ``getmac -v -dddd``. To work around it, run as root, or give ``arping`` the capability (``setcap cap_net_raw+ep $(which arping)``), or ``ping`` the host first and use ``--no-net``, or use ``--force-method IpNeighborShow``.
+- ``arping`` sends the ARP request, and it needs root (or :term:`CAP_NET_RAW`) on Linux and root on macOS. Debian's ``arping`` package sets that capability for you. If ``arping`` is installed but getmac can't use it, getmac sends the :term:`UDP` packet instead and checks the ARP table for at least 0.25 seconds, so the lookup is a bit slower but still works. Check with ``arping -c 1 <ip>`` and ``getmac -v -dddd``. To use ``arping``, run as root, or give ``arping`` the capability (``setcap cap_net_raw+ep $(which arping)``).
 - On Solaris and illumos, ``ifconfig`` only shows the MAC to root, but ``dladm`` (the method tried first) doesn't need it.
 - Android restricts access to network information whatever user you are (see :ref:`platforms-android`).
 
