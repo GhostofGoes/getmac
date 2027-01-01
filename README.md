@@ -2,11 +2,14 @@
 <p align="center">
   <a href="https://pypi.org/project/getmac/"><img alt="PyPI version badge" src="https://img.shields.io/pypi/v/getmac?label=PyPI"></a>
   <img alt="Supports Python 3.9 to 3.15" src="https://img.shields.io/badge/Python-3.9|3.10|3.11|3.12|3.13|3.14|3.15-blue.svg">
+  <br>
   <a href="https://pepy.tech/project/getmac"><img alt="Weekly PyPI downloads badge" src="https://pepy.tech/badge/getmac/week"></a>
   <a href="https://pepy.tech/project/getmac"><img alt="Total PyPI downloads badge" src="https://pepy.tech/badge/getmac"></a>
   <br>
   <a href="https://github.com/GhostofGoes/getmac/actions"><img alt="CI status badge (GitHub Actions)" src="https://github.com/ghostofgoes/getmac/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://codecov.io/github/GhostofGoes/getmac"><img alt="Code coverage badge (Codecov)" src="https://codecov.io/github/GhostofGoes/getmac/branch/main/graph/badge.svg?token=5NxlAE9eGY"></a>
+  <a href="https://img.shields.io/coderabbit/prs/github/GhostofGoes/getmac?utm_source=oss&utm_medium=github&utm_campaign=GhostofGoes%2Fgetmac&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews"><img alt="CodeRabbit Pull Request Reviews" src="https://img.shields.io/coderabbit/prs/github/GhostofGoes/getmac?utm_source=oss&utm_medium=github&utm_campaign=GhostofGoes%2Fgetmac&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews"></a>
+  <br>
   <a href="https://www.bestpractices.dev/projects/9388"><img alt="OpenSSF Best Practices badge" src="https://www.bestpractices.dev/projects/9388/badge"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/GhostofGoes/getmac"><img alt="OpenSSF Scorecard badge" src="https://api.scorecard.dev/projects/github.com/GhostofGoes/getmac/badge"></a>
   <br>
