@@ -5,6 +5,7 @@
 
 import re
 from datetime import datetime
+from pathlib import Path
 
 import getmac
 
@@ -65,6 +66,23 @@ linkcheck_ignore = [
     r"https://github\.com/.*/issues/new",
     # Refuses automated requests (401)
     r"https://boxmatrix\.info/",
+]
+# Links to this project's own pages and files only work once they're on main, and the docs
+# are only published if this check passes. So don't request the ones that are in the
+# checkout. A link to one that isn't (e.g. a typo) is still checked, and fails.
+_docs_dir = Path(__file__).resolve().parent
+_repo_root = _docs_dir.parent
+linkcheck_ignore += [
+    rf"https://ghostofgoes\.github\.io/getmac/{re.escape(page.stem)}\.html(#|$)"
+    for page in [*_docs_dir.glob("*.rst"), *_docs_dir.glob("*.md")]
+]
+linkcheck_ignore += [
+    rf"https://github\.com/GhostofGoes/getmac/blob/main/{re.escape(file.relative_to(_repo_root).as_posix())}(#|$)"
+    for file in [
+        *_repo_root.glob("*.md"),
+        *_docs_dir.glob("misc_docs/**/*.md"),
+        _repo_root / ".github" / "CODEOWNERS",
+    ]
 ]
 linkcheck_timeout = 30
 linkcheck_retries = 2
