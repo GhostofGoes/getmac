@@ -228,7 +228,7 @@ The MAC is printed to stdout and the exit code is `0`. If nothing was found, not
 - `hostname`: Hostname of a remote host
 - `network_request`: If a network request should be made to update and populate the ARP/NDP table of remote hosts used to lookup MACs in most circumstances. Disable this if you want to just use what's already in the table, or if you have requirements to prevent network traffic.
     - The network request is an empty UDP packet sent to a high port, `55555` by default. This can be changed by setting `getmac.settings.PORT` to the desired integer value.
-    - If `arping` is installed (Linux and macOS), or on Windows, an ARP request is sent instead of the UDP packet (IPv4 only). On Linux, the ARP table file is read first, and nothing is sent if it has a complete entry for the host.
+    - If `arping` is installed (Linux and macOS), or on Windows, an ARP request is sent instead of the UDP packet (IPv4 only). If it doesn't find the host, or can't be sent, the UDP packet is sent after all. On Linux, the ARP table file is read first, and nothing is sent if it has a complete entry for the host.
     - With no arguments on Windows, getmac connects a UDP socket to `1.1.1.1:53` to find the IP of the default interface (Note: the IP is [CloudFlare's DNS server](https://www.cloudflare.com/learning/dns/what-is-1.1.1.1/)). Nothing is sent, since connecting a UDP socket only picks a route. Skipped with `network_request=False`.
 
 Only one of the first four arguments can be used at a time. `network_request` does nothing with `interface` (so it's safe to set in a script). With `ip`, `ip6` and `hostname`, it allows the ARP request or UDP packet. With no arguments, it only matters on Windows, for the socket step above. `ip` and `ip6` also accept objects from the standard library's `ipaddress` module (`IPv4Address`, `IPv4Interface`, `IPv6Address`, `IPv6Interface`), and all four accept `bytes` (decoded as UTF-8).
@@ -379,6 +379,7 @@ Many of the methods used to acquire an address and the core logic framework are 
 - [Ansible](https://github.com/ansible/ansible) - NetBSD `ifconfig -a` output from Ansible's unit tests is leveraged for better test coverage
 - [Ohai](https://github.com/chef/ohai) - FreeBSD `route -n get default` output from Chef Ohai's specs is leveraged for better test coverage
 - [jackpal/gateway](https://github.com/jackpal/gateway) - FreeBSD `netstat -rn` output from its route tables is leveraged for better test coverage
+- [octoglow](https://github.com/slomkowski/octoglow) and [meow-rs](https://github.com/meow-rs/meow-rs) - `/proc/net/route` examples with VPN tunnels are used in tests
 
 ## License
-The code is licensed MIT. The test data contains Apache 2.0, BSD 3-Clause, GPLv2, and GPLv3 (Ansible) licensed files, in the `tests/samples/third_party/` directory. These files are not included in the packages published to PyPI.
+The code is licensed MIT. The test data contains Apache 2.0, BSD 3-Clause, GPLv2, GPLv3 (Ansible), and MIT licensed files, in the `tests/samples/third_party/` directory. These files are not included in the packages published to PyPI.

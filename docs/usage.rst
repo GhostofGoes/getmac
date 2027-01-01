@@ -93,9 +93,9 @@ Finding the MAC of a remote host means finding it in the system's :term:`ARP tab
 
 1. On Linux, getmac reads the ARP table file first. If it has a complete entry for the host, nothing is sent on the network.
 2. If it doesn't, then on Windows, or on Linux and macOS with ``arping`` installed, getmac sends an ARP request to the host and waits for the reply (IPv4 only).
-3. If neither applies, getmac sends an empty :term:`UDP` packet to the host on port ``55555`` (:attr:`~getmac.variables.Settings.PORT`). To send the packet, the system has to resolve the host's MAC with ARP (or NDP), which adds it to the table. IPv6 hosts always use this step.
+3. If neither applies, or the ARP request doesn't find the host, getmac sends an empty :term:`UDP` packet to the host on port ``55555`` (:attr:`~getmac.variables.Settings.PORT`). To send the packet, the system has to resolve the host's MAC with ARP (or NDP), which adds it to the table. IPv6 hosts always use this step.
 
-Reading the tables doesn't need special privileges, but ``arping`` usually does (root, or :term:`CAP_NET_RAW`). If it's installed and getmac can't use it, the lookup returns :obj:`None`. See :ref:`troubleshooting-privileges`.
+Reading the tables doesn't need special privileges, but ``arping`` usually does (root, or :term:`CAP_NET_RAW`). If it's installed and getmac can't use it, getmac sends the UDP packet instead. See :ref:`troubleshooting-privileges`.
 
 If a remote host gives you :obj:`None` and you think it shouldn't, see :ref:`troubleshooting-remote-none`.
 
