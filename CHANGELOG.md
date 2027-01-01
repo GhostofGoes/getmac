@@ -8,6 +8,8 @@
 ## 1.0.0 (TBD)
 
 ### Added
+* Project governance ([GOVERNANCE.md](https://github.com/GhostofGoes/getmac/blob/main/GOVERNANCE.md)), a roadmap ([ROADMAP.md](https://github.com/GhostofGoes/getmac/blob/main/ROADMAP.md)), and a security [assurance case](https://ghostofgoes.github.io/getmac/assurance.html), as part of working toward the OpenSSF Best Practices silver and gold badges. The security policy now says what getmac does and doesn't do on your system and how vulnerability reports are handled.
+* zizmor (a GitHub Actions workflow security audit) runs in CI, and every source file has SPDX copyright and license headers.
 * Rewrote documentation and published on GitHub Pages: https://ghostofgoes.github.io/getmac/index.html
     * New pages: upgrading from 0.9.x, platforms (which methods and commands are used on each one), Docker, troubleshooting, customizing methods at runtime, collecting samples, architecture, and a glossary.
     * Shorter sentences and paragraphs throughout the docs and README, and fixed a few things that didn't match the code (e.g. the `--no-net`/`--no-network-requests` argument, and which exceptions `get_mac_address()` raises).
@@ -41,6 +43,7 @@
         * Tested on Oracle Solaris 11.4, OmniOS r151058 and r151054, and OpenIndiana 2026.04, with a new CI workflow that runs getmac in VMs.
 
 ### Changed
+* The `ip` and `ip6` arguments to `get_mac_address()` (and `--ip`/`--ip6` on the command line) must now be valid IP addresses of the right family when given as strings. A string that isn't one, such as `192.168.0` or `fe80::zz`, is rejected with a logged error and `None` before any command runs, instead of being passed to commands like `arp` as is. Scoped IPv6 addresses (`fe80::1%eth0`) are still accepted.
 * **BREAKING CHANGE**: refactored how settings are handled. Instead of module-level globals, they're implemented in a Settings singleton in `getmac.settings`. For example, `getmac.getmac.PORT` should now be `getmac.settings.PORT`.
     * **NOTE: This will require code changes if your code modifies getmac settings variables**
 * **BREAKING CHANGE**: `RuntimeError` is now raised in cases where no methods are found matching the type of request and platform, or if all matching methods fail to test.

@@ -3,7 +3,7 @@
 
 ## Before releasing
 - [ ] After the first Docker image is published, make the GHCR package public
-- [ ] When merging the docs rewrite (PR #111) with PR #110 (`docs-openssf-silver-gold-readiness`):
+- [x] When merging the docs rewrite (PR #111) with PR #110 (`docs-openssf-silver-gold-readiness`):
     - `docs/architecture.rst` is now a superset of #110's `docs/architecture.md`, so drop #110's `docs/architecture.md`.
     - Change the link in #110's `assurance.md` (line 3) from `architecture.md` to `architecture.rst`.
     - Regroup #110's `index.rst` entries into the grouped sidebar. Project order: changelog, roadmap, governance, security, assurance, code_of_conduct.

@@ -75,7 +75,7 @@ Contributing
    :doc:`contributing` is the contribution guide, including how to set up a development environment. :doc:`architecture` explains how the code is organized, :doc:`adding_methods` walks through adding support for a new command or platform, and :doc:`samples` explains how to collect the command output the tests use.
 
 Project
-   :doc:`changelog` lists what changed in each release. :doc:`security` is the security policy, including how to verify releases and Docker images, and :doc:`code_of_conduct` covers how we treat each other.
+   :doc:`changelog` lists what changed in each release, :doc:`roadmap` is what's planned, and :doc:`governance` explains how the project is run. :doc:`security` is the security policy, including how to verify releases and Docker images, :doc:`assurance` explains why getmac is safe to use, and :doc:`code_of_conduct` covers how we treat each other.
 
 .. toctree::
    :hidden:
@@ -122,5 +122,8 @@ Project
    :caption: Project
 
    changelog
+   roadmap
+   governance
    security
+   assurance
    code_of_conduct
