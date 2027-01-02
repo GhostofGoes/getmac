@@ -219,7 +219,7 @@ getmac -v -dddd --ip 192.168.0.1 --force-method ctypeshost
 getmac --json -i eth0
 ```
 
-getmac prints the MAC to stdout and exits with code `0`. If getmac finds nothing, it prints nothing and exits with code `1`. If the arguments are not valid (for example, two lookup options at once), getmac exits with code `2`. If the lookup fails with an error (for example, no methods work on this platform), getmac prints the error to stderr. The exit code is then `3`. Log messages (`-v`) go to stderr.
+getmac prints the MAC to stdout and exits with code `0`. If getmac finds nothing, it prints nothing (with `--json`, it prints `"mac": null`) and exits with code `1`. If the arguments are not valid (for example, two lookup options at once), getmac exits with code `2`. If the lookup fails with an error (for example, no methods work on this platform), getmac prints the error to stderr. The exit code is then `3`. Log messages (`-v`) go to stderr.
 
 ## API: `get_mac_address()`
 - `interface`: Name of a network interface on the system
