@@ -18,7 +18,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Commands
 
-getmac uses **PDM**, not tox/setup.py (those belong to the `0.9.x` branch). Install PDM first (https://pdm-project.org), then:
+getmac uses **PDM**, not tox/setup.py (those belong to the `0.9.x` branch). Install PDM first (<https://pdm-project.org>), then:
 
 ```bash
 # Create the dev environment (installs test, lint, and docs dependency groups)
@@ -35,8 +35,12 @@ pdm run test -k ifconfig
 # Run the test suite with benchmarking enabled instead of disabled (coverage flags omitted)
 pdm run benchmark
 
-# Run all lint/static-analysis checks (what CI's "lint" job runs)
+# Run all lint/static-analysis checks with Prek (what CI's "lint" job runs).
+# This also fixes formatting, so review the diff.
 pdm run lint
+
+# Run one check, by its hook id in prek.toml
+pdm run lint mypy
 
 # Auto-format code (required before submitting a PR)
 pdm run format
@@ -51,13 +55,22 @@ pdm run getmac --help
 pdm run -l
 ```
 
-`pdm run lint` runs, in order: `spelling` (codespell), `check` (ruff check), `unused` (vulture, dead code), `check_format` (ruff import-sort + format check), `typing` (mypy). Run this locally before committing. Ruff config (rule selection, per-file ignores, line length 99) lives in `pyproject.toml` under `[tool.ruff]`, and mypy runs in strict mode (`[tool.mypy]`), so new code in `getmac/` needs complete type annotations and any `# type: ignore` must name its error code.
+`pdm run lint` runs [Prek](https://prek.j178.dev/) with the hooks in `prek.toml`. Run it locally before committing.
+
+- The Python hooks (`format`, `ruff-check`, `vulture`, `mypy`) and `codespell` call the PDM scripts in `pyproject.toml`, so their versions come from `pdm.lock`.
+- The other hooks check GitHub Actions workflows (zizmor, actionlint), issue forms and job timeouts (check-jsonschema), shell scripts (ShellCheck), Dockerfiles (hadolint), reStructuredText (sphinx-lint), Markdown (rumdl), YAML (yamllint), TOML (tombi), `.editorconfig` rules, and secrets (gitleaks). Each one is pinned to a commit SHA.
+- `agnix` checks this file and `SKILL.md`, and `skill-validator` checks `skills/`.
+- Prek only checks files that Git tracks, so `git add` new files first.
+- Never let a hook change `tests/samples/`. The samples are the exact output of commands. Exclude that folder from any new hook that modifies files.
+
+Ruff config (rule selection, per-file ignores, line length 99) lives in `pyproject.toml` under `[tool.ruff]`, and mypy runs in strict mode (`[tool.mypy]`), so new code in `getmac/` needs complete type annotations and any `# type: ignore` must name its error code.
 
 ## Architecture: the `Method` pattern
 
 The core abstraction, in `getmac/getmac.py`, is `Method` — a class with `test()` (cheap feasibility check, e.g. "does this command exist") and `get(arg)` (does the actual lookup, may raise). Every platform-specific technique is a `Method` subclass, registered in the `METHODS` list near the bottom of the file.
 
 Each `Method` declares:
+
 - `platforms`: set of platform strings it supports, from `Method.VALID_PLATFORM_NAMES` (`android`, `darwin`, `linux`, `windows`, `wsl`, `openbsd`, `freebsd`, `netbsd`, `dragonfly`, `sunos`, `hp-ux`, `other`)
 - `method_type`: `ip` (valid for both `ip4`/`ip6`), `ip4`, `ip6`, `iface`, or `default_iface`
 - `network_request`: whether calling it sends traffic on the wire (e.g. `ArpingHost`)
@@ -65,6 +78,7 @@ Each `Method` declares:
 At runtime, `initialize_method_cache(method_type, network_request)` filters `METHODS` by type and current platform (`consts.PLATFORM`, or `settings.OVERRIDE_PLATFORM`), instantiates each candidate, and calls `.test()`. The first one that passes is cached in `METHOD_CACHE[method_type]`; the rest become fallbacks in `FALLBACK_CACHE[method_type]`. `get_by_method()` uses the cached method, and `_attempt_method_get()` / `_remove_unusable()` automatically fall back to the next candidate if a method raises or sets `self.unusable = True`. Unlike the 0.9.x line, exhausting all candidates now raises `RuntimeError` instead of returning `None` silently.
 
 `get_mac_address()` is the single public entry point (re-exported from `getmac/__init__.py`, alongside the newer `get_default_interface()`). It:
+
 1. Normalizes `bytes` arguments to `str`, and accepts `ipaddress.IPv4Address`/`IPv4Interface`/`IPv6Address`/`IPv6Interface` objects for `ip`/`ip6` (an `IPv4Network`/etc. raises `ValueError` — it needs a host, not a network).
 2. Resolves `hostname` to an IP if given (`localhost`/`127.0.0.1` short-circuits to `00:00:00:00:00:00`).
 3. For remote IP/IPv6 lookups with `network_request=True`, tries to populate the ARP/NDP table — preferring `ArpFile` (fast file read) or `CtypesHost`/`ArpingHost` (real ARP request) over the fallback of firing a bare UDP packet at `settings.PORT` (default `55555`) to provoke the OS into populating its table.

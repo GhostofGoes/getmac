@@ -7,7 +7,7 @@ license: MIT
 `getmac` is a pure-Python, dependency-free package (`pip install getmac`,
 Python 3.9+) with one job: given a local interface name, an IPv4/IPv6
 address, or a hostname, return its MAC address. The common cases need no
-root/admin. Full docs: https://ghostofgoes.github.io/getmac/
+root/admin. Full docs: <https://ghostofgoes.github.io/getmac/>
 
 This skill covers **getmac 1.x**. Check the installed version with
 `python -m getmac --version`. If it reports 0.9.x, see

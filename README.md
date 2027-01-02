@@ -28,14 +28,14 @@ It provides a platform-independent interface to get the MAC addresses of:
 
 It provides one primary function, `get_mac_address()`, and a command line tool, `getmac`.
 
-The full documentation is at https://ghostofgoes.github.io/getmac/, including the [usage guide](https://ghostofgoes.github.io/getmac/usage.html), the [command line reference](https://ghostofgoes.github.io/getmac/cli.html), [troubleshooting](https://ghostofgoes.github.io/getmac/troubleshooting.html), and how to [upgrade from 0.9.x](https://ghostofgoes.github.io/getmac/upgrading.html).
+The full documentation is at <https://ghostofgoes.github.io/getmac/>, including the [usage guide](https://ghostofgoes.github.io/getmac/usage.html), the [command line reference](https://ghostofgoes.github.io/getmac/cli.html), [troubleshooting](https://ghostofgoes.github.io/getmac/troubleshooting.html), and how to [upgrade from 0.9.x](https://ghostofgoes.github.io/getmac/upgrading.html).
 
 [![Terminal recording: getmac CLI demo](https://asciinema.org/a/n3insrxfyECch6wxtJEl3LHfv.svg)](https://asciinema.org/a/n3insrxfyECch6wxtJEl3LHfv)
 
 The commands from the recording are also written out in [Terminal examples](#terminal-examples).
 
-
 ## Features
+
 - Pure-Python (no compiled C-extensions required!)
 - Python 3.9+, on CPython and [PyPy](https://pypy.org/)
 - Lightweight, with no dependencies and a relatively small package size
@@ -44,6 +44,7 @@ The commands from the recording are also written out in [Terminal examples](#ter
 - MIT licensed!
 
 ## Should you use this package?
+
 If you only need the addresses of network interfaces, have a limited set of platforms to support, and are able to handle C-extension modules, then you should instead check out the excellent [netifaces](https://pypi.org/project/netifaces/) package by Alastair Houghton ([@al45tair](https://github.com/al45tair)). It's significantly faster (thanks to it being C code) and has been around a long time and seen widespread usage. Unfortunately, it hasn't been maintained since May 2021 ([the last commit to netifaces](https://github.com/al45tair/netifaces/commit/ec55b59e27542776f55e0f9e3213a75bf8e0f367)), so it may not be a great choice for new projects. Another great option that fits these requirements is the well-known and battle-hardened [psutil](https://github.com/giampaolo/psutil) package by Giampaolo Rodola.
 
 If the only system you need to run on is Linux, you can run as root, and C-extension modules are fine, then you should instead check out the [arpreq](https://pypi.org/project/arpreq/) package by Sebastian Schrader. In some cases it can be significantly faster.
@@ -53,6 +54,7 @@ If you want to use `psutil`, `scapy`, or `netifaces`, I have examples of how to 
 ## Installation
 
 ### Stable release from PyPI
+
 Python 3.9+, CPython and PyPy, no dependencies. Older Pythons (3.8 and older) need an [older version of getmac](#legacy-python-versions).
 
 ```bash
@@ -60,6 +62,7 @@ pip install getmac
 ```
 
 ### Pre-releases from PyPI
+
 Alpha, beta, and release candidate versions are published to PyPI before a stable release. `pip` skips them unless you pass the `--pre` flag:
 
 ```bash
@@ -73,6 +76,7 @@ pip install https://github.com/ghostofgoes/getmac/archive/main.tar.gz
 ```
 
 ### Debian-based distributions
+
 `apt` may have it available, depending on your distro (see packaging status below):
 
 ```bash
@@ -84,6 +88,7 @@ sudo apt install getmac
 [![Packaging status](https://repology.org/badge/vertical-allrepos/getmac.svg)](https://repology.org/project/getmac/versions)
 
 ### Docker
+
 A Docker image of the `getmac` command is published to the [GitHub Container Registry](https://github.com/GhostofGoes/getmac/pkgs/container/getmac) for `linux/amd64` and `linux/arm64`. The container runs `getmac` as an unprivileged user (`nobody`), and any arguments are passed to it.
 
 ```bash
@@ -104,6 +109,7 @@ docker run --rm -v /proc/1/net/arp:/host/arp:ro -e ARP_PATH=/host/arp ghcr.io/gh
 To build the image yourself, see the [Docker section of the contribution guide](https://ghostofgoes.github.io/getmac/contributing.html#docker).
 
 ### Legacy Python versions
+
 If you are running an old Python (3.8 and older) or interpreter, then you can install an older version of `getmac` that supported that version. The wheels are available in the [GitHub releases](https://github.com/GhostofGoes/getmac/releases), or from PyPI with a current version of `pip` and some special arguments.
 
 - Python 2.5: `get-mac==0.5.0`
@@ -120,6 +126,7 @@ If you are running an old Python (3.8 and older) or interpreter, then you can in
 NOTE: these versions do not have many of the performance improvements, platform support, and bug fixes that came with later releases. They generally work, just not as well. However, if you're using such an old Python, you probably don't care about all that :)
 
 ## Python examples
+
 ```python
 from getmac import get_mac_address, settings
 
@@ -149,6 +156,7 @@ print(get_default_interface())
 ```
 
 ## Terminal examples
+
 ```bash
 getmac --help
 getmac --version
@@ -222,6 +230,7 @@ getmac -v -dddd --ip 192.168.0.1 --force-method ctypeshost
 The MAC is printed to stdout and the exit code is `0`. If nothing was found, nothing is printed and the exit code is `1`. Bad arguments (e.g. using two lookup options at once) exit with `2`. Log messages (`-v`) go to stderr.
 
 ## API: `get_mac_address()`
+
 - `interface`: Name of a network interface on the system
 - `ip`: IPv4 address of a remote host
 - `ip6`: IPv6 address of a remote host
@@ -242,6 +251,7 @@ Some things worth knowing:
 - The first call is slower than the rest. getmac checks which methods work on your system the first time it needs one, and remembers the result for the rest of the process.
 
 ## Configuration
+
 Settings are attributes of `getmac.settings` (`from getmac import settings`). Set them before calling `get_mac_address()`.
 
 - `logging.getLogger("getmac")`: Runtime messages and errors are recorded to the `getmac` logger using Python's [logging](https://docs.python.org/3/library/logging.html) module. They can be configured by using [logging.basicConfig()](https://docs.python.org/3/library/logging.html#logging.basicConfig) or adding handlers to the `"getmac"` logger.
@@ -254,6 +264,7 @@ Settings are attributes of `getmac.settings` (`from getmac import settings`). Se
 - `ARP_PATH` (environment variable): The file to read the ARP table from, instead of `/proc/net/arp`. Linux only, and read when getmac is imported. Useful in containers.
 
 ## Commands and techniques by platform
+
 The [platforms page](https://ghostofgoes.github.io/getmac/platforms.html) lists the methods getmac tries on each platform, in order, and the [API reference](https://ghostofgoes.github.io/getmac/api.html) documents each method.
 
 - Windows
@@ -262,7 +273,7 @@ The [platforms page](https://ghostofgoes.github.io/getmac/platforms.html) lists 
     - Default interfaces: `netsh.exe`
 - Linux/Unix
     - Commands: `arp`, `ip`, `ifconfig`, `netstat`, `ip link`, `arping` (iputils, Habets', and BusyBox variants)
-    - Libraries:  `fcntl`, `socket`
+    - Libraries: `fcntl`, `socket`
     - Files: `/sys/class/net/{iface}/address`, `/proc/net/arp`
     - Default interfaces: `/proc/net/route`, `route`, `ip route list`
 - HP-UX:
@@ -294,6 +305,7 @@ The [platforms page](https://ghostofgoes.github.io/getmac/platforms.html) lists 
     - The same commands and files as Linux, where they're available. See the note on Android below.
 
 ## Platforms currently supported
+
 All or almost all features should work on "supported" platforms. While other versions of the same family or distro may work, they are untested and may have bugs or missing features.
 
 - Windows
@@ -320,12 +332,14 @@ All or almost all features should work on "supported" platforms. While other ver
 - BusyBox (not technically a platform, but several of the methods work on this platform)
 
 ## Limitations
+
 - "Remote hosts" refer to hosts in your local layer 2 network, also commonly referred to as a "broadcast domain", "LAN", or "VLAN". As far as I know, there is not a reliable method to get a MAC address for a remote host external to the LAN. If you know any methods otherwise, please [open a GitHub issue](https://github.com/GhostofGoes/getmac/issues) or shoot me an email, I'd love to be wrong about this.
 - The physical transport is assumed to be Ethernet or Wi-Fi. Others, such as Bluetooth or cellular, may work, but they're untested. I'm definitely open to pull requests or issues related to this, including error reports.
 - The accuracy and reliability of the MAC address retrieval may vary depending on the network configuration, the target host's settings, and other factors.
 - Platform coverage is limited to what's under [Platforms currently supported](#platforms-currently-supported).
 
 ## Known Issues
+
 - Linux, WSL: Getting the mac of a local interface IP does not currently work (`getmac --ip 10.0.0.4` will fail if `10.0.0.4` is the IP address of a local interface). This issue may be present on other POSIX systems as well.
 - Hostnames for IPv6 devices are not yet supported.
 - WSL1: remote IPv6 hosts aren't supported yet. Windows' `arp.exe` is used for IPv4 hosts, and `netsh.exe` isn't used on WSL1 yet.
@@ -335,6 +349,7 @@ All or almost all features should work on "supported" platforms. While other ver
 - Platform test coverage is imperfect. If you're having issues, then you might be using a platform I haven't been able to test. Keep calm, open a GitHub issue, and I'd be more than happy to help.
 
 ## Background and history
+
 The Python standard library has a robust set of networking functionality, such as `urllib`, `ipaddress`, `ftplib`, `telnetlib`, `ssl`, and more. Imagine my surprise, then, when I discovered there was not a way to get a seemingly simple piece of information: a MAC address. This package was born out of a need to get the MAC address of hosts on the network without needing admin permissions, and a cross-platform way get the addresses of local interfaces.
 
 In Fall 2018 the package name changed to `getmac` from `get-mac`. This affected the package name, the CLI script, and some of the documentation. There were no changes to the core library code. While both package names will updated on PyPI, the use of `getmac` is preferred.
@@ -342,6 +357,7 @@ In Fall 2018 the package name changed to `getmac` from `get-mac`. This affected 
 In Summer 2020, the code was significantly refactored, moving to a class-based structure and significantly improving performance and accuracy. See [rewrite.md](https://github.com/GhostofGoes/getmac/blob/main/docs/misc_docs/rewrite.md) for details.
 
 ## Contributing
+
 Contributors are more than welcome! See the [contribution guide](https://ghostofgoes.github.io/getmac/contributing.html) to get started, and checkout the [todo list](https://github.com/GhostofGoes/getmac/blob/main/docs/misc_docs/TODO.md) for a full list of tasks and bugs. If you want to add support for a new command or platform, there's a guide to [adding a new method](https://ghostofgoes.github.io/getmac/adding_methods.html).
 
 Before submitting a PR, please make sure you've completed the [pull request checklist](https://ghostofgoes.github.io/getmac/contributing.html#checklist-before-submitting-a-pull-request)!
@@ -349,6 +365,7 @@ Before submitting a PR, please make sure you've completed the [pull request chec
 The [Python Discord server](https://discord.gg/python) is a good place to ask questions or discuss the project (handle: `@knownerror`).
 
 ## Contributors
+
 - Christopher Goes (@ghostofgoes) - Author and maintainer
 - Calvin Tran (@cyberhobbes) - Windows interface detection improvements
 - Daniel Flanagan (@FlantasticDan) - Code cleanup
@@ -365,12 +382,14 @@ The [Python Discord server](https://discord.gg/python) is a good place to ask qu
 - Simone Chemelli (@chemelli74) - py.typed the library
 
 ## Sources
+
 Many of the methods used to acquire an address and the core logic framework are attributed to the CPython project's UUID implementation.
 
-- https://github.com/python/cpython/blob/master/Lib/uuid.py
-- https://github.com/python/cpython/blob/2.7/Lib/uuid.py
+- <https://github.com/python/cpython/blob/master/Lib/uuid.py>
+- <https://github.com/python/cpython/blob/2.7/Lib/uuid.py>
 
 ### Other notable sources
+
 - [_unix_fcntl_by_interface](https://stackoverflow.com/a/4789267/2214380)
 - [_windows_get_remote_mac_ctypes](https://github.com/ActiveState/code/tree/master/recipes/Python/347812_Get_MAC_address_remote)
 - [String joining](https://stackoverflow.com/a/3258612/2214380)
@@ -381,4 +400,5 @@ Many of the methods used to acquire an address and the core logic framework are 
 - [jackpal/gateway](https://github.com/jackpal/gateway) - FreeBSD `netstat -rn` output from its route tables is leveraged for better test coverage
 
 ## License
+
 The code is licensed MIT. The test data contains Apache 2.0, BSD 3-Clause, GPLv2, and GPLv3 (Ansible) licensed files, in the `tests/samples/third_party/` directory. These files are not included in the packages published to PyPI.

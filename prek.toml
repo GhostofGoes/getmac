@@ -1,0 +1,406 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+# Run every check: pdm run lint
+# Check each commit: pdm run prek install
+#:schema https://www.schemastore.org/prek.json
+
+minimum_prek_version = "0.6.2"
+default_language_version.python = "3.12"
+# The Go hooks (editorconfig-checker, gitleaks, skill-validator) build with this
+# version. prek downloads it if it isn't installed.
+default_language_version.golang = "1.27"
+
+# `prek install` installs these Git hooks. conventional-pre-commit runs at the
+# commit-msg stage, so the commit-msg hook must be installed too.
+default_install_hook_types = ["pre-commit", "commit-msg"]
+# Without this, a hook with no `stages` also runs on the commit message file.
+default_stages = ["pre-commit"]
+
+# `prek update` uses only tags that are at least 14 days old, ignores pre-release
+# tags, and pins each tag to its commit (the same as the GitHub Actions).
+[update]
+cooldown_days = 14
+exclude_tags = ["*-{alpha,beta,rc,pre}*"]
+freeze = true
+
+# Hooks at the same priority level run at the same time, and lower levels run first.
+# The hooks that modify files have their own levels, so they all finish before any
+# check reads the files. They're also in the `fix` group. To apply only the fixes:
+#   pdm run lint --group fix
+#
+# A hook with `stage_fixed` adds its fixes to the commit during a plain `git commit`.
+# `git commit -a` and a manual run leave the fixes in the working tree.
+[priorities]
+fix-bom = 0
+fix-whitespace = 1
+fix-eof = 2
+format = 3
+lint = 4
+
+
+# --- Python, spelling, and the lock file ---
+# These run the PDM scripts in pyproject.toml, so the versions come from pdm.lock, and
+# mypy sees the packages that the tests import. Each one checks the whole project,
+# since a change to one file can cause an error in another.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "format"
+name = "format Python code (ruff)"
+entry = "pdm run format"
+language = "system"
+types_or = ["python", "pyi"]
+pass_filenames = false
+stage_fixed = true
+groups = ["fix"]
+priority = "format"
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "lint Python code (ruff)"
+entry = "pdm run check"
+language = "system"
+files = '(\.pyi?|^pyproject\.toml|^pdm\.lock)$'
+pass_filenames = false
+priority = "lint"
+
+[[repos.hooks]]
+id = "vulture"
+name = "find unused code (vulture)"
+entry = "pdm run unused"
+language = "system"
+files = '(\.pyi?|^pyproject\.toml|^pdm\.lock)$'
+pass_filenames = false
+priority = "lint"
+
+[[repos.hooks]]
+id = "mypy"
+name = "check types (mypy)"
+entry = "pdm run typing"
+language = "system"
+files = '(\.pyi?|^pyproject\.toml|^pdm\.lock)$'
+pass_filenames = false
+priority = "lint"
+
+[[repos.hooks]]
+id = "codespell"
+name = "check spelling (codespell)"
+entry = "pdm run spelling"
+language = "system"
+types = ["text"]
+pass_filenames = false
+priority = "lint"
+
+[[repos.hooks]]
+id = "pdm-lock"
+name = "pdm.lock is up to date"
+entry = "pdm lock --check"
+language = "system"
+files = '^(pyproject\.toml|pdm\.lock)$'
+pass_filenames = false
+priority = "lint"
+
+
+# --- GitHub ---
+# zizmor finds security issues in workflows: https://docs.zizmor.sh/audits/
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8"  # frozen: v1.33.1
+
+[[repos.hooks]]
+id = "zizmor"
+args = ["--no-progress"]
+priority = "lint"
+
+# actionlint finds mistakes, such as bad expressions, job dependencies, and inputs.
+# It also checks the shell code in `run:` steps if it finds ShellCheck. That's why this
+# uses the pip package of actionlint, and not its own hook, which can't add ShellCheck.
+[[repos]]
+repo = "https://github.com/Mateusz-Grzelinski/actionlint-py"
+rev = "805f85e558841bf4d852335e036b33d2b26be1cc"  # frozen: v1.7.12.25
+
+[[repos.hooks]]
+id = "actionlint"
+# Keep this the same as the version of the shellcheck hook below
+additional_dependencies = ["shellcheck-py==0.11.0.1"]
+priority = "lint"
+
+# check-jsonschema comes with these schemas, so it needs no network connection
+[[repos]]
+repo = "https://github.com/python-jsonschema/check-jsonschema"
+rev = "5cd68003238a7d47422b94d96a5fa492667cc92c"  # frozen: 0.40.0
+
+[[repos.hooks]]
+id = "check-github-issue-forms"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-github-issue-config"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-jsonschema"
+alias = "workflow-timeouts"
+name = "every workflow job has a timeout"
+args = ["--builtin-schema", "custom.github-workflows-require-timeout"]
+files = '^\.github/workflows/[^/]+\.ya?ml$'
+priority = "lint"
+
+
+# --- Agent instructions ---
+# agnix checks AGENTS.md and SKILL.md. It follows the agent tools and releases often,
+# so a plain `prek update` can't keep up with it. To update only this hook:
+#   pdm run prek update --repo https://github.com/agent-sh/agnix --cooldown-days 0
+[[repos]]
+repo = "https://github.com/agent-sh/agnix"
+rev = "8687cc693810dcb551a32f236b91148e8cda3240"  # frozen: v0.63.0
+
+[[repos.hooks]]
+id = "agnix"
+# The hook's default is `--strict`, which fails on warnings. Each release can add
+# rules, so only an error fails here, and `verbose` shows the warnings.
+args = []
+verbose = true
+priority = "lint"
+
+# skill-validator checks skills/ against the Agent Skills specification:
+# https://agentskills.io. Its other checks fetch every link, so only run "structure".
+[[repos]]
+repo = "https://github.com/agent-ecosystem/skill-validator"
+rev = "899dba96e0d0d7d964308ac4df9657c68f581347"  # frozen: v1.8.0
+
+[[repos.hooks]]
+id = "skill-validator"
+args = ["check", "--strict", "--only", "structure", "skills/"]
+files = '^skills/'
+# A commit that only deletes a skill's file also runs the hook
+include_deleted = true
+priority = "lint"
+
+
+# --- Docs, YAML, and TOML ---
+[[repos]]
+repo = "https://github.com/sphinx-contrib/sphinx-lint"
+rev = "753f5c6d22c5a06d55494a3b1388f9af88258502"  # frozen: v1.1.0
+
+[[repos.hooks]]
+id = "sphinx-lint"
+priority = "lint"
+
+# rumdl checks Markdown. Its settings are in pyproject.toml. CHANGELOG.md is left out
+# since almost every branch edits it, and docs/misc_docs/ is notes for the maintainer.
+[[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "f7e6fa466cc81d217cebd9725d3cabd2a98b9cf7"  # frozen: v0.4.0
+
+[[repos.hooks]]
+id = "rumdl-fmt"
+exclude = '^(CHANGELOG\.md$|docs/misc_docs/|tests/samples/)'
+stage_fixed = true
+groups = ["fix"]
+priority = "format"
+
+[[repos.hooks]]
+id = "rumdl-check"
+exclude = '^(CHANGELOG\.md$|docs/misc_docs/|tests/samples/)'
+priority = "lint"
+
+[[repos]]
+repo = "https://github.com/adrienverge/yamllint.git"
+rev = "cba56bcde1fdd01c1deb3f945e69764c291a6530"  # frozen: v1.38.0
+
+[[repos.hooks]]
+id = "yamllint"
+args = ["--strict", "--config-file=.yamllint.yml"]
+priority = "lint"
+
+# tombi checks the keys in TOML files against their JSON Schemas. It downloads the
+# schemas from schemastore.org and keeps them for 7 days. With no network and no
+# stored schemas it fails, so set PREK_SKIP=tombi-lint to commit offline.
+# tombi-format isn't used, since it reorders and reindents all of pyproject.toml.
+[[repos]]
+repo = "https://github.com/tombi-toml/tombi-pre-commit"
+rev = "26cd0bb1497f53caf41ea4990acfca823d866cef"  # frozen: v1.11.4
+
+[[repos.hooks]]
+id = "tombi-lint"
+args = ["--cache-ttl", "604800"]
+priority = "lint"
+
+
+# --- Shell and Docker ---
+# shellcheck-py and hadolint-py install the tools with pip, so they don't need Docker
+[[repos]]
+repo = "https://github.com/shellcheck-py/shellcheck-py"
+rev = "a6564f5d57444e123433a5c9af733e3975c77229"  # frozen: v0.11.0.1-1
+
+[[repos.hooks]]
+id = "shellcheck"
+priority = "lint"
+
+[[repos]]
+repo = "https://github.com/AleksaC/hadolint-py"
+rev = "6e7504451511eaeb62a3e7f14d63b0296cbf86eb"  # frozen: v2.15.1
+
+[[repos.hooks]]
+id = "hadolint"
+# prek takes packaging/Dockerfile.dockerignore for a Dockerfile
+exclude = '\.dockerignore$'
+priority = "lint"
+
+
+# --- Secrets ---
+# Checks only the staged changes, so it finds nothing in `pdm run lint`
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"  # frozen: v8.30.1
+
+[[repos.hooks]]
+id = "gitleaks"
+priority = "lint"
+
+
+# --- Commit messages ---
+# CONTRIBUTING.md requires Conventional Commits
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8"  # frozen: v4.5.0
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = [
+    "feat",
+    "fix",
+    "perf",
+    "docs",
+    "style",
+    "refactor",
+    "test",
+    "build",
+    "ci",
+    "chore",
+    "revert",
+]
+
+
+# --- All files ---
+# .editorconfig has the rules. ruff checks the line length of the Python code, and
+# continuation lines don't always follow the indent size.
+[[repos]]
+repo = "https://github.com/editorconfig-checker/editorconfig-checker"
+rev = "0adfdb012938ada0cf563a40f2fceaf9466290ca"  # frozen: v4.0.2
+
+[[repos.hooks]]
+id = "editorconfig-checker"
+args = ["-disable-indent-size", "-disable-max-line-length"]
+exclude = '^(LICENSE$|tests/samples/)'
+priority = "lint"
+
+# General checks built into prek. The samples in tests/samples/ are the exact output
+# of commands, so nothing may change their whitespace or line endings.
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "fix-byte-order-marker"
+exclude = '^tests/samples/'
+stage_fixed = true
+groups = ["fix"]
+priority = "fix-bom"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+args = ["--markdown-linebreak-ext=md"]
+exclude = '^tests/samples/'
+stage_fixed = true
+groups = ["fix"]
+priority = "fix-whitespace"
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+exclude = '^tests/samples/'
+stage_fixed = true
+groups = ["fix"]
+priority = "fix-eof"
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+args = ["--fix=no"]
+exclude = '^tests/samples/'
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-yaml"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-toml"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+args = ["--assume-in-merge"]
+# A "=======" line can also underline a heading in reStructuredText
+exclude_types = ["rst"]
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-case-conflict"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-illegal-windows-names"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-added-large-files"
+args = ["--enforce-all"]
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-executables-have-shebangs"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-shebang-scripts-are-executable"
+# Run as "python -m getmac" or with the "getmac" command, not as a script
+exclude = '^getmac/__main__\.py$'
+priority = "lint"
+
+[[repos.hooks]]
+id = "detect-private-key"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-vcs-permalinks"
+priority = "lint"
+
+# Leftovers from merges, patches, editors, and macOS Finder
+[[repos.hooks]]
+id = "deny-filename-pattern"
+name = "deny temporary and backup files"
+args = ['\.(orig|rej|swp)$', '~$', '^\.DS_Store$']
+priority = "lint"
+
+[[repos.hooks]]
+id = "deny-pattern"
+name = "deny do-not-merge markers"
+args = ['\bDO NOT (MERGE|COMMIT)\b', '\bNOCOMMIT\b']
+exclude = '^prek\.toml$'
+priority = "lint"
+
+
+# --- This file ---
+# Fail if a hook or an `exclude` here matches no files
+[[repos]]
+repo = "meta"
+
+[[repos.hooks]]
+id = "check-hooks-apply"
+priority = "lint"
+
+[[repos.hooks]]
+id = "check-useless-excludes"
+priority = "lint"

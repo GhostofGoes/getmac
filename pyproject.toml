@@ -111,6 +111,7 @@ test = [
 ]
 lint = [
     "codespell>=2.2.4",
+    "prek>=0.6.2",
     "tomli; python_version < \"3.12\"",
     "ruff",
     "vulture",
@@ -177,15 +178,10 @@ composite = [
 help = "Check typing using Mypy"
 cmd = "mypy getmac tests scripts"
 
+# Extra arguments are passed to prek, e.g. "pdm run lint mypy" to run one check
 [tool.pdm.scripts.lint]
-help = "Run all linting checks (code quality)"
-composite = [
-    "spelling",
-    "check",
-    "unused",
-    "check_format",
-    "typing",
-]
+help = "Run all linting checks and fix formatting, using prek (prek.toml)"
+cmd = "prek run --all-files"
 
 [tool.pdm.scripts.format]
 help = "Auto-format code to match requirements"
@@ -284,6 +280,19 @@ exclude_also = ['if __name__ == "__main__":']
 check-filenames = true
 skip = '*.log,*.out,build,dist,*.pyc,*.class,*.git,*.vagrant,*.tox,*.egg-info,*.idea,.vscode,_build,.doctrees,htmlcov,.venv,.mypy_cache,deb_dist,built_docs,.pytest_cache,.pdm-build,manpage,html_docs,linkcheck,third_party'
 ignore-words-list = 'ether,Expresso,expresso,Espresso,espresso,connexion,adresse,intoto'
+
+
+# --- rumdl (Markdown) configuration ---
+[tool.rumdl]
+disable = [
+    "MD013", # line length
+    "MD024", # multiple headings with the same content
+    "MD033", # inline HTML
+    "MD041", # first line is a top-level heading
+]
+
+[tool.rumdl.MD007]
+indent = 4
 
 
 # --- Mypy configuration ---

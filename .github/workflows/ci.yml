@@ -39,7 +39,8 @@ jobs:
         # NOTE: test is needed here to evaluate imports for pytest
         run: pdm sync -d -G lint,test
       - name: Run lint checks
-        run: pdm run lint
+        # Prek fails if a check fails or changes a file. The diff shows what it changed.
+        run: pdm run lint --show-diff-on-failure
   test:
     name: Run tests
     runs-on: ${{ matrix.platform }}

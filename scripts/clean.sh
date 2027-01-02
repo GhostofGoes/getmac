@@ -9,8 +9,8 @@ rm -f getmac-*.tar.gz
 rm -rf build/
 rm -rf dist/
 rm -rf deb_dist/
-rm -rf *.egg
-rm -rf *.egg-info
+rm -rf ./*.egg
+rm -rf ./*.egg-info
 
 rm -rf .tox/
 rm -rf .pytest_cache/
