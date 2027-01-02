@@ -204,6 +204,29 @@ pdm run getmac --help
 pdm run getmac --version
 ```
 
+### Linting
+
+[Prek](https://prek.j178.dev/) runs all the linters. They are listed in `prek.toml`, and `pdm install -d` installs Prek.
+
+```bash
+# Check every file. This also fixes formatting and whitespace, so review the changes.
+pdm run lint
+
+# Run one check
+pdm run lint mypy
+
+# Optional: check the files and the message of each commit
+pdm run prek install
+```
+
+The first run downloads the linters, so it needs a network connection. If Go isn't installed, Prek downloads that too, because it builds a few of the linters. Later runs are much faster.
+
+Prek only looks at files that Git tracks, so run `git add` on new files first.
+
+Ruff, vulture, mypy, and codespell use the versions in `pdm.lock`. The other linters are pinned to a commit SHA in `prek.toml`. To update them, run `pdm run prek update`.
+
+### Fuzz tests
+
 The fuzz tests in `tests/test_fuzz.py` use [Hypothesis](https://hypothesis.readthedocs.io) to feed random and mutated command output to every method's parser, and random arguments to `get_mac_address()`. They run a few examples with the regular tests (except on PyPy, where Hypothesis isn't installed), and many more weekly in the "Fuzz" workflow. If you add or change a parser, run `pdm run fuzz` before opening a PR. When a fuzz test fails, Hypothesis prints the input that caused it. Add that input as an `@example` or a regular test along with the fix.
 
 ## Documentation

@@ -35,8 +35,12 @@ pdm run test -k ifconfig
 # Run the test suite with benchmarking enabled instead of disabled (coverage flags omitted)
 pdm run benchmark
 
-# Run all lint/static-analysis checks (what CI's "lint" job runs)
+# Run all lint/static-analysis checks with Prek (what CI's "lint" job runs).
+# This also fixes formatting, so review the diff.
 pdm run lint
+
+# Run one check, by its hook id in prek.toml
+pdm run lint mypy
 
 # Auto-format code (required before submitting a PR)
 pdm run format
@@ -51,7 +55,15 @@ pdm run getmac --help
 pdm run -l
 ```
 
-`pdm run lint` runs, in order: `spelling` (codespell), `check` (ruff check), `unused` (vulture, dead code), `check_format` (ruff import-sort + format check), `typing` (mypy). Run this locally before committing. Ruff config (rule selection, per-file ignores, line length 99) lives in `pyproject.toml` under `[tool.ruff]`, and mypy runs in strict mode (`[tool.mypy]`), so new code in `getmac/` needs complete type annotations and any `# type: ignore` must name its error code.
+`pdm run lint` runs [Prek](https://prek.j178.dev/) with the hooks in `prek.toml`. Run it locally before committing.
+
+- The Python hooks (`format`, `ruff-check`, `vulture`, `mypy`) and `codespell` call the PDM scripts in `pyproject.toml`, so their versions come from `pdm.lock`.
+- The other hooks check GitHub Actions workflows (zizmor, actionlint), issue forms and job timeouts (check-jsonschema), shell scripts (ShellCheck), Dockerfiles (hadolint), reStructuredText (sphinx-lint), Markdown (rumdl), YAML (yamllint), TOML (tombi), `.editorconfig` rules, and secrets (gitleaks). Each one is pinned to a commit SHA.
+- `agnix` checks this file and `SKILL.md`, and `skill-validator` checks `skills/`.
+- Prek only checks files that Git tracks, so `git add` new files first.
+- Never let a hook change `tests/samples/`. The samples are the exact output of commands. Exclude that folder from any new hook that modifies files.
+
+Ruff config (rule selection, per-file ignores, line length 99) lives in `pyproject.toml` under `[tool.ruff]`, and mypy runs in strict mode (`[tool.mypy]`), so new code in `getmac/` needs complete type annotations and any `# type: ignore` must name its error code.
 
 ## Architecture: the `Method` pattern
 
