@@ -542,7 +542,7 @@ def _main() -> NoReturn:
     if args.command_timeout is not None:
         settings.COMMAND_TIMEOUT = args.command_timeout
 
-    if args.override_platform:
+    if args.override_platform is not None:
         platform = args.override_platform.strip().lower()
         if platform not in getmac.get_platform_names():
             parser.error(
@@ -556,7 +556,7 @@ def _main() -> NoReturn:
         settings.OVERRIDE_PLATFORM = platform
 
     forced = None
-    if args.force_method:
+    if args.force_method is not None:
         forced = getmac.get_method_by_name(args.force_method.strip())
         if forced is None:
             parser.error(

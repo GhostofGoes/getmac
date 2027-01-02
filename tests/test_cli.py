@@ -545,6 +545,18 @@ def test_main_warnings_are_one_line(mock_get_mac, run_cli, flag):
                 "Use --list-methods to see the methods for this platform.\n"
             ),
         ),
+        # For example, --force-method "$METHOD" in a script that did not set METHOD
+        (
+            ["--override-platform", ""],
+            "argument --override-platform: '' is not the name of a platform. Use one of these: ",
+        ),
+        (
+            ["--force-method", ""],
+            (
+                "argument --force-method: '' is not the name of a method. "
+                "Use --list-methods to see the methods for this platform.\n"
+            ),
+        ),
         (
             ["--force-method", "arpfile", "-E", "ArpFile"],
             (
