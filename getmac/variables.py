@@ -295,10 +295,12 @@ class Variables(VarsClass):
     """
     Name of the method that found the result of the last lookup, for example
     ``"SysIfaceFile"``. The result is a MAC, or the name of the default interface.
-    :func:`~getmac.get_mac_address` and :func:`~getmac.get_default_interface` clear the
-    value when they start. Thus the value is empty if the lookup found nothing, or if no
-    method found the result (for example, for ``localhost``). The ``--json`` option of
-    the ``getmac`` command uses this value.
+    The value is empty if the lookup found nothing, or if no method found the result (for
+    example, for ``localhost``). The ``--json`` option of the ``getmac`` command uses this
+    value.
+
+    All threads share this value. If more than one thread does lookups at the same time,
+    the value can be the method of a lookup in a different thread.
     """
 
     def __init__(self) -> None:

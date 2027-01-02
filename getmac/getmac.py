@@ -1959,6 +1959,9 @@ def get_by_method(method_type: str, arg: str = "", network_request: bool = True)
         RuntimeError: if no method can be used for the given method type, e.g. none of them
             match the platform, or they all failed their test.
     """
+    # If no method finds a result, the value must not name the method of an earlier lookup
+    gvars.LAST_METHOD = ""
+
     if not arg and method_type != "default_iface":
         gvars.log.error(f"Empty arg for method '{method_type}' (raw value: {arg!r})")
         return None
@@ -2349,7 +2352,12 @@ def get_mac_address(
         duration = time.perf_counter() - start_time
         gvars.log.debug(f"getmac took {duration:0.4f} seconds")
 
-    return utils.clean_mac(mac)
+    mac = utils.clean_mac(mac)
+    if not mac:
+        # A method can find a value that is not a MAC
+        gvars.LAST_METHOD = ""
+
+    return mac
 
 
 def get_default_interface() -> Optional[str]:

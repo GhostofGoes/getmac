@@ -478,6 +478,39 @@ def test_get_mac_address_clears_last_method(mocker, kwargs):
     assert gvars.LAST_METHOD == ""
 
 
+@pytest.mark.parametrize("arg", ["eth9", ""])
+def test_get_by_method_clears_last_method(mocker, arg):
+    getmac.METHOD_CACHE["iface"] = getmac.SysIfaceFile()
+    mocker.patch("getmac.utils.read_file", return_value=None)
+    mocker.patch.object(gvars, "LAST_METHOD", "FromAnEarlierLookup")
+
+    assert getmac.get_by_method("iface", arg) is None
+    assert gvars.LAST_METHOD == ""
+
+
+def test_get_mac_address_value_is_not_a_mac_clears_last_method(mocker):
+    getmac.METHOD_CACHE["iface"] = getmac.SysIfaceFile()
+    mocker.patch("getmac.utils.read_file", return_value="this is not a MAC address\n")
+
+    assert get_mac_address(interface="eth0") is None
+    assert gvars.LAST_METHOD == ""
+
+
+def test_get_mac_address_default_interface_without_mac_clears_last_method(mocker):
+    """A method finds the default interface, but no method finds a MAC."""
+    mocker.patch.object(consts, "WINDOWS", False)
+    mocker.patch("socket.if_nameindex", return_value=[(1, "lo"), (2, "tun0")])
+    mocker.patch("getmac.utils.read_file", return_value=None)
+    default_iface = getmac.DefaultIfaceLinuxRouteFile()
+    mocker.patch.object(default_iface, "get", return_value="tun0")
+    getmac.METHOD_CACHE["default_iface"] = default_iface
+    getmac.METHOD_CACHE["iface"] = getmac.SysIfaceFile()
+
+    assert get_mac_address() is None
+    assert gvars.DEFAULT_IFACE == "tun0"
+    assert gvars.LAST_METHOD == ""
+
+
 def test_get_default_interface_clears_last_method(mocker):
     mocker.patch.object(gvars, "LAST_METHOD", "FromAnEarlierLookup")
     mocker.patch("getmac.getmac.get_by_method", return_value=None)
