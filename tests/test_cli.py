@@ -1,3 +1,5 @@
+import contextlib
+import io
 import itertools
 import json
 import logging
@@ -376,6 +378,66 @@ def test_main_stdout_write_error_exits_3(mocker, run_cli, args, error, stderr):
 
     assert run_cli(*args) == (3, "", stderr)
     discard.assert_called_once_with()
+
+
+def test_main_stdout_encoding_error_exits_3(mocker, run_cli):
+    mocker.patch("getmac.getmac.get_default_interface", return_value="Réseau")
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="ascii")
+
+    with contextlib.redirect_stdout(stdout):
+        code, _, stderr = run_cli("-D")
+
+    assert code == 3
+    assert stderr.startswith("getmac: error: cannot write to stdout: 'ascii' codec can't encode")
+    assert stderr.count("\n") == 1
+
+
+@pytest.mark.parametrize("args", [["-i", "eth0"], ["--json"], ["--list-methods"]])
+@pytest.mark.usefixtures("mock_get_mac", "stub_methods")
+def test_main_closed_stdout_object_exits_3(run_cli, args):
+    stdout = io.StringIO()
+    stdout.close()
+
+    with contextlib.redirect_stdout(stdout):
+        code, _, stderr = run_cli(*args)
+
+    assert code == 3
+    assert stderr.startswith("getmac: error: cannot write to stdout: ")
+    assert stderr.count("\n") == 1
+
+
+# --- no stdout or no stderr ----------------------------------------------------
+# Python sets sys.stdout or sys.stderr to None if the stream was closed before Python
+# started (for example, "getmac 2>&-"), and for programs without a console on Windows.
+
+
+@pytest.mark.parametrize("args", [["-i", "eth0"], ["--json"], ["--list-methods"]])
+@pytest.mark.usefixtures("mock_get_mac", "stub_methods")
+def test_main_without_stdout(run_cli, args):
+    with contextlib.redirect_stdout(None):
+        assert run_cli(*args) == (0, "", "")
+        assert sys.stdout is None  # main() restores it at the end
+
+
+def test_main_without_stderr_does_not_print_warnings_to_stdout(mock_get_mac, run_cli):
+    def _lookup(**_kwargs):
+        warnings.warn("No methods for platform 'x'!", RuntimeWarning, stacklevel=2)
+        return MAC
+
+    mock_get_mac.side_effect = _lookup
+
+    with contextlib.redirect_stderr(None):
+        assert run_cli() == (0, f"{MAC}\n", "")
+        assert sys.stderr is None  # main() restores it at the end
+
+
+@pytest.mark.parametrize("args", [[], ["-d"]])
+@pytest.mark.parametrize("error", [RuntimeError("no methods"), KeyError("bug")])
+def test_main_without_stderr_does_not_print_errors_to_stdout(mock_get_mac, run_cli, args, error):
+    mock_get_mac.side_effect = error
+
+    with contextlib.redirect_stderr(None):
+        assert run_cli(*args) == (3, "", "")
 
 
 def test_discard_stdout_points_stdout_at_the_null_device(mocker):
@@ -1237,6 +1299,35 @@ def test_cli_ctrl_c_ends_with_sigint():
     assert proc.returncode == -signal.SIGINT
     assert proc.stdout == ""
     assert proc.stderr == ""
+
+
+@pytest.mark.skipif(consts.WINDOWS, reason="Needs a POSIX shell")
+@pytest.mark.parametrize(
+    ("redirect", "cmd", "returncode"),
+    [
+        (">&-", [*BASE_CMD, "-n", "localhost"], 0),
+        (">&-", [sys.executable, "-c", INTERRUPTED_MAIN], -signal.SIGINT),
+        # There are no ip4 methods for hp-ux. With "-W error", that warning is an error.
+        (
+            "2>&-",
+            [
+                *(sys.executable, "-W", "error", "-m", "getmac"),
+                *("-N", "-4", "192.0.2.1", "--override-platform", "hp-ux"),
+            ],
+            3,
+        ),
+    ],
+    ids=["stdout", "stdout-ctrl-c", "stderr"],
+)
+def test_cli_closed_stream_prints_nothing(redirect, cmd, returncode):
+    proc = subprocess.run(
+        ["/bin/sh", "-c", f'exec "$@" {redirect}', "sh", *cmd],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert (proc.returncode, proc.stdout, proc.stderr) == (returncode, "", "")
 
 
 @pytest.mark.skipif(consts.WINDOWS, reason="A closed pipe is a different error on Windows")

@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 import difflib
+import io
 import json
 import logging
 import math
@@ -430,7 +431,12 @@ def _list_methods(network_request: bool, as_json: bool) -> None:
 def _print_json(data: dict[str, Any]) -> None:
     # Indent the JSON for people. Print one line for scripts, which can then read the
     # output line by line.
-    _print(json.dumps(data, indent=2 if sys.stdout.isatty() else None))
+    indent = None
+    # isatty() raises ValueError if stdout is closed. _print() then shows the error.
+    with contextlib.suppress(ValueError):
+        if sys.stdout.isatty():
+            indent = 2
+    _print(json.dumps(data, indent=indent))
 
 
 def _show_warning(message: Union[Warning, str], *_args: object, **_kwargs: object) -> None:
@@ -453,7 +459,8 @@ def _print(text: str) -> None:
         print(text)  # noqa: T201
         # Flush now. If not, a write error occurs when Python exits, and it is a traceback.
         sys.stdout.flush()
-    except OSError as ex:
+    except (OSError, ValueError) as ex:
+        # It is a ValueError if stdout is closed, or if its encoding does not have a character
         _discard_stdout()
         if isinstance(ex, BrokenPipeError):
             sys.exit(EXIT_ERROR)
@@ -492,15 +499,22 @@ def main() -> None:
 
     On other systems, Ctrl-C ends the process with SIGINT. A shell reports that as ``130``.
     """
-    try:
-        with warnings.catch_warnings():
-            warnings.showwarning = _show_warning
-            _main()
-    except KeyboardInterrupt:
-        # On Windows, a process that ends itself with SIGINT has exit code 2 (EXIT_USAGE)
-        if not consts.WINDOWS:
-            _die_from_sigint()
-        sys.exit(EXIT_INTERRUPTED)
+    # Python sets these to None if they were closed before it started (for example,
+    # "getmac 2>&-"). Discard the output then. If not, the methods of stdout fail, and
+    # print() writes the messages for stderr to stdout.
+    stdout = sys.stdout or io.StringIO()
+    stderr = sys.stderr or io.StringIO()
+
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        try:
+            with warnings.catch_warnings():
+                warnings.showwarning = _show_warning
+                _main()
+        except KeyboardInterrupt:
+            # On Windows, a process that ends itself with SIGINT has exit code 2 (EXIT_USAGE)
+            if not consts.WINDOWS:
+                _die_from_sigint()
+            sys.exit(EXIT_INTERRUPTED)
 
 
 def _main() -> NoReturn:
