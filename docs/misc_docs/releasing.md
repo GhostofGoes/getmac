@@ -56,4 +56,3 @@ These are set on GitHub and PyPI, not in the repository, so check them when some
 - **Tag rules** (Settings > Rules > Rulesets): only maintainers can create, move or delete tags matching `[0-9]*`.
 - **PyPI Trusted Publisher** for `getmac`: repository `GhostofGoes/getmac`, workflow `ci.yml`, environment `pypi`. With the environment set, a different workflow or job can't publish.
 - **No long-lived PyPI token** is needed for 1.0 releases. Delete any that exist once 0.9.x no longer needs one.
-

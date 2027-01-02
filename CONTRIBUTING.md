@@ -3,13 +3,14 @@
 Thanks for taking an interest in this awesome little project. We love to bring new members into the community, and can always use the help.
 
 ## Resources
+
 * Features suggestions and bug reports: [getmac issues on GitHub](https://github.com/GhostofGoes/getmac/issues)
 * Discussion and general questions/help: [GitHub discussions](https://github.com/GhostofGoes/getmac/discussions) or the [Python Discord server](https://discord.gg/python)
-
 
 ## Code requirements
 
 Your code *must*:
+
 * Have tests
 * Work with all *supported* Python versions
 * Work on all *supported* platforms
@@ -37,6 +38,7 @@ This policy only applies to agent-powered AI contributions. It doesn't apply if 
 It's a (hopefully) straightforward and easy to follow policy. Therefore, if you don't follow this policy, you risk your PR being closed, and possibly being banned from the repo (and risk your GitHub account being suspended). I've had annoying bots on other repos, don't be that guy.
 
 ## Checklist before submitting a pull request
+
 * [ ] Code is formatted using `ruff` (`pdm run format`)
 * [ ] All tests run and pass locally
     * [ ] Tests: `pdm run test`
@@ -47,14 +49,15 @@ It's a (hopefully) straightforward and easy to follow policy. Therefore, if you 
 * [ ] (AI Bots) The AI policy was followed
 
 ## Checklist before a Pull Request will be merged
+
 * [ ] *All* tests pass in GitHub Actions
 * [ ] Code has been reviewed by at least one maintainer
 * [ ] Coverage has NOT decreased
 
-
 ## Where to contribute
 
 ### Good for beginners
+
 * Sample collection (see section below)
 * Platform testing (see section below)
 * Bug reports!
@@ -62,15 +65,18 @@ It's a (hopefully) straightforward and easy to follow policy. Therefore, if you 
 * Improving and adding tests for existing samples
 
 ### Main areas of focus
+
 * Writing parsers for new commands (Example: `netsh int ipv6`)
 * Addressing missing functionality (Example: default interface detection for IPv6 on Windows)
 * Adding new features (Example: ability to find MAC by interface index integer)
 * Adding tests for internal methods and mocking where necessary
 
 ### Platform testing
+
 Help is dearly needed on testing and rooting out differences in various platforms and configurations. At a basic level, this involves just running the tests on any platforms you use. Open issues for any bugs or quirks you discover, or if you're feeling adventurous, fix it yourself!
 
 **Any platform is fair game!** The following are platforms of special interest:
+
 * MacOS/OSX (This requires owning a Mac, and is the area most sorely in need of testing)
 * Legacy Windows (7, 8, 8.1)
 * Windows Server (all versions)
@@ -78,6 +84,7 @@ Help is dearly needed on testing and rooting out differences in various platform
 * BSDs
 
 ### Sample collection
+
 Collection examples of output of various commands is an easy way to contribute in a meaningful way.
 
 Samples go in `tests/samples/`, in a folder named after the platform and version (e.g. `ubuntu_18.04`, `macos_10.12.6`, `windows_10`).
@@ -93,6 +100,7 @@ python scripts/collect_samples.py
 ```
 
 Some notes:
+
 * `--dry-run` doesn't collect or save anything, but it may run a few read-only commands (e.g. `ip route list 0/0` or `busybox --list`) to find the interfaces, the default gateway, and the commands BusyBox has.
 * Existing samples aren't overwritten, unless you use `--force`
 * Commands that aren't installed are skipped. Exit codes and errors are written to `collect_samples.log` in the same folder.
@@ -103,35 +111,48 @@ Some notes:
 **Check the samples before committing them!** They have real MAC addresses, IP addresses, and hostnames from your machine. Replace anything you don't want to be public, and **use the same replacement everywhere** so the samples stay consistent.
 
 #### To add a sample by hand
+
 1. Run the command
 2. Copy/paste the output (or redirect output, `tee` is helpful here) into a `.out` file in `tests/samples/<platform>_<version>/`. Name it after the command, e.g. `arp -a` is `arp_-a.out` and `ip route list 0/0` is `ip_route_list_0slash0.out`.
 3. That's it!
 
-
 ## Getting started
+
 1. Create your own fork of the code through GitHub web interface ([Here's a Guide](https://gist.github.com/Chaser324/ce0505fbed06b947d962))
-1. Clone the fork to your computer. This can be done using the [GitHub desktop](https://github.com/apps/desktop) GUI , `git clone <fork-url>`, or the Git tools in your favorite editor or IDE.
-1. Create and checkout a new branch in the fork with either your username (e.g. "ghostofgoes"), or the name of the feature or issue you're working on (e.g. "openbsd-support"). Again, this can be done using the GUI, your favorite editor, or `git checkout -b <branch> origin/<branch>`.
-2. Install PDM (2.20+): https://pdm-project.org/en/latest/#installation
-3. Create local environment:
+
+2. Clone the fork to your computer. This can be done using the [GitHub desktop](https://github.com/apps/desktop) GUI , `git clone <fork-url>`, or the Git tools in your favorite editor or IDE.
+
+3. Create and checkout a new branch in the fork with either your username (e.g. "ghostofgoes"), or the name of the feature or issue you're working on (e.g. "openbsd-support"). Again, this can be done using the GUI, your favorite editor, or `git checkout -b <branch> origin/<branch>`.
+
+4. Install PDM (2.20+): <https://pdm-project.org/en/latest/#installation>
+
+5. Create local environment:
+
     ```bash
     pdm install -d
     ```
-4. Ensure tests and linting works:
+
+6. Ensure tests and linting works:
+
     ```bash
     pdm run lint
     pdm run test
     ```
-5. Write some code! Git commit messages should information about what changed, and if it's relevant, the rationale (thinking) for the change.
-6. Format your code:
+
+7. Write some code! Git commit messages should information about what changed, and if it's relevant, the rationale (thinking) for the change.
+
+8. Format your code:
+
    ```bash
     pdm run format
    ```
-7. Follow the checklist in the pull request template
-8. Submit a pull request!
 
+9. Follow the checklist in the pull request template
+
+10. Submit a pull request!
 
 ## Bug reports
+
 Filing a bug report:
 
 1. Answer these questions:
@@ -146,22 +167,22 @@ Filing a bug report:
 
 **NOTE**: If the issue is a potential security vulnerability, do *NOT* open an issue! Instead, email: ghostofgoes(at)gmail(dot)com
 
-
 ## Features and ideas
-Ideas for features or other things are welcomed. Open an issue on GitHub detailing the idea, and tag it appropriately (e.g. "Feature" for a new feature).
 
+Ideas for features or other things are welcomed. Open an issue on GitHub detailing the idea, and tag it appropriately (e.g. "Feature" for a new feature).
 
 ## Further reading
 
 ### Regex resources (regular expressions)
-- https://pythex.org/
-- https://regex101.com/
-- [Python's `re` documentation](https://docs.python.org/3/library/re.html)
-- [Python's guide to regex](https://docs.python.org/3/howto/regex.html) (this is actually really helpful)
-- https://ultrapico.com/Expresso.htm (I haven't used this but it looks useful)
 
+* <https://pythex.org/>
+* <https://regex101.com/>
+* [Python's `re` documentation](https://docs.python.org/3/library/re.html)
+* [Python's guide to regex](https://docs.python.org/3/howto/regex.html) (this is actually really helpful)
+* <https://ultrapico.com/Expresso.htm> (I haven't used this but it looks useful)
 
 ## Commands
+
 ```bash
 # Create development environment
 pdm install -d
@@ -190,6 +211,7 @@ The fuzz tests in `tests/test_fuzz.py` use [Hypothesis](https://hypothesis.readt
 The docs are built using Sphinx. They are located in the `docs/` folder, and the configuration is in `docs/conf.py`.
 
 To build docs locally (requires Python 3.13 or newer):
+
 ```shell
 pdm run docs
 ```

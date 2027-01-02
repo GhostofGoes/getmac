@@ -18,7 +18,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Commands
 
-getmac uses **PDM**, not tox/setup.py (those belong to the `0.9.x` branch). Install PDM first (https://pdm-project.org), then:
+getmac uses **PDM**, not tox/setup.py (those belong to the `0.9.x` branch). Install PDM first (<https://pdm-project.org>), then:
 
 ```bash
 # Create the dev environment (installs test, lint, and docs dependency groups)
@@ -58,6 +58,7 @@ pdm run -l
 The core abstraction, in `getmac/getmac.py`, is `Method` — a class with `test()` (cheap feasibility check, e.g. "does this command exist") and `get(arg)` (does the actual lookup, may raise). Every platform-specific technique is a `Method` subclass, registered in the `METHODS` list near the bottom of the file.
 
 Each `Method` declares:
+
 - `platforms`: set of platform strings it supports, from `Method.VALID_PLATFORM_NAMES` (`android`, `darwin`, `linux`, `windows`, `wsl`, `openbsd`, `freebsd`, `netbsd`, `dragonfly`, `sunos`, `hp-ux`, `other`)
 - `method_type`: `ip` (valid for both `ip4`/`ip6`), `ip4`, `ip6`, `iface`, or `default_iface`
 - `network_request`: whether calling it sends traffic on the wire (e.g. `ArpingHost`)
@@ -65,6 +66,7 @@ Each `Method` declares:
 At runtime, `initialize_method_cache(method_type, network_request)` filters `METHODS` by type and current platform (`consts.PLATFORM`, or `settings.OVERRIDE_PLATFORM`), instantiates each candidate, and calls `.test()`. The first one that passes is cached in `METHOD_CACHE[method_type]`; the rest become fallbacks in `FALLBACK_CACHE[method_type]`. `get_by_method()` uses the cached method, and `_attempt_method_get()` / `_remove_unusable()` automatically fall back to the next candidate if a method raises or sets `self.unusable = True`. Unlike the 0.9.x line, exhausting all candidates now raises `RuntimeError` instead of returning `None` silently.
 
 `get_mac_address()` is the single public entry point (re-exported from `getmac/__init__.py`, alongside the newer `get_default_interface()`). It:
+
 1. Normalizes `bytes` arguments to `str`, and accepts `ipaddress.IPv4Address`/`IPv4Interface`/`IPv6Address`/`IPv6Interface` objects for `ip`/`ip6` (an `IPv4Network`/etc. raises `ValueError` — it needs a host, not a network).
 2. Resolves `hostname` to an IP if given (`localhost`/`127.0.0.1` short-circuits to `00:00:00:00:00:00`).
 3. For remote IP/IPv6 lookups with `network_request=True`, tries to populate the ARP/NDP table — preferring `ArpFile` (fast file read) or `CtypesHost`/`ArpingHost` (real ARP request) over the fallback of firing a bare UDP packet at `settings.PORT` (default `55555`) to provoke the OS into populating its table.
